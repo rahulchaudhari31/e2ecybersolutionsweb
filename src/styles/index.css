@@ -276,6 +276,24 @@
     box-shadow: var(--shadow-lift);
   }
 
+  .ambient-grid {
+    background-image:
+      linear-gradient(to right, rgba(204, 0, 102, 0.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(204, 0, 102, 0.07) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(circle at center, black 35%, transparent 85%);
+  }
+
+  .ambient-orb {
+    animation: orb-float 14s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  .ambient-orb-delay {
+    animation: orb-float 18s ease-in-out infinite reverse;
+    will-change: transform;
+  }
+
   .btn-sheen {
     overflow: hidden;
   }
@@ -325,6 +343,15 @@
     );
   }
 
+  .glass-panel {
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+
+  .cyber-glow {
+    box-shadow: 0 0 0 1px rgba(204, 0, 102, 0.12), 0 24px 80px -30px rgba(204, 0, 102, 0.5);
+  }
+
   .mask-fade-b {
     -webkit-mask-image: linear-gradient(to bottom, black 60%, transparent);
     mask-image: linear-gradient(to bottom, black 60%, transparent);
@@ -350,6 +377,16 @@ html.lenis body {
 
 .lenis.lenis-scrolling iframe {
   pointer-events: none;
+}
+
+@keyframes orb-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -18px, 0) scale(1.04);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

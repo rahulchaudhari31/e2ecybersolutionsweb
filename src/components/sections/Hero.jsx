@@ -12,6 +12,7 @@ import { heroVideo } from "../../data/images";
 import Button from "../ui/Button";
 import Icon from "../ui/Icon";
 import Magnetic from "../animations/Magnetic";
+import CyberBackground from "../animations/CyberBackground";
 import { useQuoteModal } from "../quote/QuoteModalProvider";
 import star from "../../assets/starburst.svg";
 import arrow from "../../assets/scribble-arrow.svg";
@@ -230,11 +231,14 @@ function ChaosCluster({ x, y }) {
   );
 }
 
+const rotatingWords = ["Secure.", "Monitor.", "Protect.", "Build.", "Grow."];
+
 export default function Hero() {
   const sectionRef = useRef(null);
   const reducedMotion = useReducedMotion();
   const { openQuote } = useQuoteModal();
   const [videoOn, setVideoOn] = useState(false);
+  const [wordIndex, setWordIndex] = useState(0);
   const pointerX = useMotionValue(0);
   const pointerY = useMotionValue(0);
   const springX = useSpring(pointerX, { stiffness: 80, damping: 22, mass: 0.6 });
@@ -243,6 +247,14 @@ export default function Hero() {
   const clusterY = useTransform(springY, [-0.5, 0.5], [-14, 14]);
   const glowX = useTransform(springX, [-0.5, 0.5], [24, -24]);
   const glowY = useTransform(springY, [-0.5, 0.5], [18, -18]);
+
+  useEffect(() => {
+    if (reducedMotion) return undefined;
+    const timer = window.setInterval(() => {
+      setWordIndex((i) => (i + 1) % rotatingWords.length);
+    }, 1800);
+    return () => window.clearInterval(timer);
+  }, [reducedMotion]);
 
   useEffect(() => {
     if (reducedMotion) return undefined;
@@ -319,8 +331,9 @@ export default function Hero() {
         ) : null}
       </AnimatePresence>
 
+      {!videoOn ? <CyberBackground className="opacity-70" density={38} /> : null}
       <div
-        className={`pointer-events-none absolute inset-0 grid-lines opacity-70 mask-fade-b ${
+        className={`pointer-events-none absolute inset-0 grid-lines opacity-45 mask-fade-b ${
           videoOn ? "hidden" : ""
         }`}
         aria-hidden="true"
@@ -437,10 +450,37 @@ export default function Hero() {
               ))}
             </motion.p>
 
-            <motion.p
+            <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 1.05 }}
+              className={`mt-5 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.18em] ${muted}`}
+            >
+              <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-pink/25 bg-pink/10 text-pink cyber-glow">
+                <Icon name="Fingerprint" className="h-4 w-4 animate-pulse" />
+              </span>
+              <span className="min-w-[8.5ch] text-pink">
+                <AnimatePresence mode="wait">
+                  <motion.span
+                    key={rotatingWords[wordIndex]}
+                    initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={reducedMotion ? undefined : { opacity: 0, y: -10 }}
+                    transition={{ duration: 0.28 }}
+                    className="inline-block"
+                  >
+                    {rotatingWords[wordIndex]}
+                  </motion.span>
+                </AnimatePresence>
+              </span>
+              <span className="h-px w-10 bg-current opacity-30" />
+              <span>Cyber-ready digital delivery</span>
+            </motion.div>
+
+            <motion.p
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 1.12 }}
               className={`mt-4 max-w-lg text-[14.5px] leading-relaxed sm:text-[15.5px] ${muted}`}
             >
               {site.hero.intro}

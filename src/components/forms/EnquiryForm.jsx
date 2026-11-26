@@ -70,6 +70,21 @@ function FieldError({ id, message }) {
   );
 }
 
+function Field({ id, label, error, children, className = "" }) {
+  return (
+    <div className={`relative ${className}`}>
+      {children}
+      <label
+        htmlFor={id}
+        className="pointer-events-none absolute left-4 top-3.5 origin-left text-[13px] text-ink/45 transition-all duration-200 peer-placeholder-shown:top-3.5 peer-placeholder-shown:scale-100 peer-focus:top-1.5 peer-focus:scale-[0.78] peer-focus:text-pink peer-[:not(:placeholder-shown)]:top-1.5 peer-[:not(:placeholder-shown)]:scale-[0.78]"
+      >
+        {label}
+      </label>
+      <FieldError id={`${id}-error`} message={error?.message} />
+    </div>
+  );
+}
+
 function ConfettiBurst() {
   const reducedMotion = useReducedMotion();
   const pieces = useMemo(
@@ -239,7 +254,9 @@ export default function EnquiryForm({
   const fieldId = (name) => `${uid}-${name}`;
   const errorId = (name) => `${uid}-${name}-error`;
   const invalidClass = (name) =>
-    errors[name] ? "!border-pink/60 shadow-[0_0_0_4px_rgba(204,0,102,0.08)]" : "";
+    errors[name]
+      ? "!border-pink/60 shadow-[0_0_0_4px_rgba(204,0,102,0.1)]"
+      : "focus:shadow-[0_0_0_4px_rgba(204,0,102,0.08)] focus:border-pink";
 
   if (success) {
     const firstName = success.payload?.name?.split(" ")[0] || "there";
@@ -374,46 +391,31 @@ export default function EnquiryForm({
           >
             {step === 0 ? (
               <div className="grid gap-4 sm:grid-cols-2">
-                <div className="sm:col-span-2">
-                  <label className="field-label" htmlFor={fieldId("name")}>
-                    Full name
-                  </label>
+                <Field id={fieldId("name")} label="Full name" error={errors.name} className="sm:col-span-2">
                   <input
                     id={fieldId("name")}
                     type="text"
                     autoComplete="name"
-                    placeholder="Your name"
-                    className={`field-input ${invalidClass("name")}`}
+                    placeholder=" "
+                    className={`field-input peer pt-6 pb-2 ${invalidClass("name")}`}
                     aria-invalid={Boolean(errors.name)}
                     aria-describedby={errors.name ? errorId("name") : undefined}
                     {...register("name", {
                       required: "Please add your name.",
-                      minLength: {
-                        value: 2,
-                        message: "That name looks a little short.",
-                      },
+                      minLength: { value: 2, message: "That name looks a little short." },
                     })}
                   />
-                  <FieldError
-                    id={errorId("name")}
-                    message={errors.name?.message}
-                  />
-                </div>
+                </Field>
 
-                <div>
-                  <label className="field-label" htmlFor={fieldId("email")}>
-                    Email address
-                  </label>
+                <Field id={fieldId("email")} label="Email address" error={errors.email}>
                   <input
                     id={fieldId("email")}
                     type="email"
                     autoComplete="email"
-                    placeholder="you@company.com"
-                    className={`field-input ${invalidClass("email")}`}
+                    placeholder=" "
+                    className={`field-input peer pt-6 pb-2 ${invalidClass("email")}`}
                     aria-invalid={Boolean(errors.email)}
-                    aria-describedby={
-                      errors.email ? errorId("email") : undefined
-                    }
+                    aria-describedby={errors.email ? errorId("email") : undefined}
                     {...register("email", {
                       required: "Please add your email.",
                       pattern: {
@@ -422,26 +424,17 @@ export default function EnquiryForm({
                       },
                     })}
                   />
-                  <FieldError
-                    id={errorId("email")}
-                    message={errors.email?.message}
-                  />
-                </div>
+                </Field>
 
-                <div>
-                  <label className="field-label" htmlFor={fieldId("phone")}>
-                    Phone number
-                  </label>
+                <Field id={fieldId("phone")} label="Phone number" error={errors.phone}>
                   <input
                     id={fieldId("phone")}
                     type="tel"
                     autoComplete="tel"
-                    placeholder="07700 900000"
-                    className={`field-input ${invalidClass("phone")}`}
+                    placeholder=" "
+                    className={`field-input peer pt-6 pb-2 ${invalidClass("phone")}`}
                     aria-invalid={Boolean(errors.phone)}
-                    aria-describedby={
-                      errors.phone ? errorId("phone") : undefined
-                    }
+                    aria-describedby={errors.phone ? errorId("phone") : undefined}
                     {...register("phone", {
                       required: "Please add a number we can reach you on.",
                       pattern: {
@@ -450,11 +443,7 @@ export default function EnquiryForm({
                       },
                     })}
                   />
-                  <FieldError
-                    id={errorId("phone")}
-                    message={errors.phone?.message}
-                  />
-                </div>
+                </Field>
               </div>
             ) : null}
 
@@ -510,32 +499,20 @@ export default function EnquiryForm({
 
                 {compact ? (
                   <div className="mt-6">
-                    <label className="field-label" htmlFor={fieldId("message")}>
-                      Tell us a little about the project
-                    </label>
-                    <textarea
-                      id={fieldId("message")}
-                      rows={5}
-                      placeholder="What are you building, and what does success look like?"
-                      className={`field-input resize-none ${invalidClass(
-                        "message"
-                      )}`}
-                      aria-invalid={Boolean(errors.message)}
-                      aria-describedby={
-                        errors.message ? errorId("message") : undefined
-                      }
-                      {...register("message", {
-                        required: "Please tell us a little about the project.",
-                        minLength: {
-                          value: 10,
-                          message: "A few more details would help.",
-                        },
-                      })}
-                    />
-                    <FieldError
-                      id={errorId("message")}
-                      message={errors.message?.message}
-                    />
+                    <Field id={fieldId("message")} label="Tell us a little about the project" error={errors.message}>
+                      <textarea
+                        id={fieldId("message")}
+                        rows={5}
+                        placeholder=" "
+                        className={`field-input peer resize-none pt-7 pb-3 ${invalidClass("message")}`}
+                        aria-invalid={Boolean(errors.message)}
+                        aria-describedby={errors.message ? errorId("message") : undefined}
+                        {...register("message", {
+                          required: "Please tell us a little about the project.",
+                          minLength: { value: 10, message: "A few more details would help." },
+                        })}
+                      />
+                    </Field>
                   </div>
                 ) : null}
               </fieldset>
@@ -611,34 +588,20 @@ export default function EnquiryForm({
                   />
                 </div>
 
-                <div>
-                  <label className="field-label" htmlFor={fieldId("message")}>
-                    Tell us a little about the project
-                  </label>
+                <Field id={fieldId("message")} label="Tell us a little about the project" error={errors.message}>
                   <textarea
                     id={fieldId("message")}
                     rows={5}
-                    placeholder="What are you building, and what does success look like?"
-                    className={`field-input resize-none ${invalidClass(
-                      "message"
-                    )}`}
+                    placeholder=" "
+                    className={`field-input peer resize-none pt-7 pb-3 ${invalidClass("message")}`}
                     aria-invalid={Boolean(errors.message)}
-                    aria-describedby={
-                      errors.message ? errorId("message") : undefined
-                    }
+                    aria-describedby={errors.message ? errorId("message") : undefined}
                     {...register("message", {
                       required: "Please tell us a little about the project.",
-                      minLength: {
-                        value: 10,
-                        message: "A few more details would help.",
-                      },
+                      minLength: { value: 10, message: "A few more details would help." },
                     })}
                   />
-                  <FieldError
-                    id={errorId("message")}
-                    message={errors.message?.message}
-                  />
-                </div>
+                </Field>
               </div>
             ) : null}
           </motion.div>

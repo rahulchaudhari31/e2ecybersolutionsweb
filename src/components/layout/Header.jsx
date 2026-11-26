@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { createPortal } from "react-dom";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { site } from "../../data/site";
 import {
   primaryNav,
@@ -77,8 +77,9 @@ function isDarkBackground(node) {
 }
 
 export default function Header() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   const { openQuote } = useQuoteModal();
+  const reducedMotion = useReducedMotion();
   const headerRef = useRef(null);
   const lastScroll = useRef(0);
   const [scrolled, setScrolled] = useState(false);
@@ -86,6 +87,7 @@ export default function Header() {
   const [adaptiveDark, setAdaptiveDark] = useState(false);
   const [megaOpen, setMegaOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState("");
 
   const scrollTop = () => {
     if (window.__lenis) {
@@ -142,6 +144,31 @@ export default function Header() {
   useEffect(() => {
     setMegaOpen(false);
     setMobileOpen(false);
+  }, [pathname, hash]);
+
+  useEffect(() => {
+    if (pathname !== "/") {
+      setActiveSection("");
+      return undefined;
+    }
+    const ids = ["services", "process", "contact"];
+    const sections = ids
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
+    if (!sections.length) return undefined;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (visible?.target?.id) setActiveSection(visible.target.id);
+      },
+      { rootMargin: "-25% 0px -55% 0px", threshold: [0.15, 0.35, 0.55] }
+    );
+
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
   }, [pathname]);
 
   useEffect(() => {
@@ -237,6 +264,12 @@ export default function Header() {
     serviceMegaMenu.some((group) =>
       group.services.some((service) => service.path === pathname)
     );
+  const isItemActive = (item) => {
+    if (item.mega) return serviceRouteActive;
+    if (item.to === "/") return pathname === "/" && !hash && !activeSection;
+    if (item.to === "/contact" && pathname === "/") return activeSection === "contact";
+    return pathname === item.to;
+  };
 
   const darkBar = mobileOpen || adaptiveDark;
   const linkTone = darkBar
@@ -290,8 +323,9 @@ export default function Header() {
           }`}
           aria-label="Primary"
         >
-          {primaryNav.map((item) =>
-            item.mega ? (
+          {primaryNav.map((item) => {
+            const active = isItemActive(item);
+            return item.mega ? (
               <div key={item.label} className="relative">
                 <button
                   type="button"
@@ -305,28 +339,30 @@ export default function Header() {
                       setMegaOpen(true);
                     }
                   }}
-                  className={`flex items-center gap-1.5 ${navBase} ${
-                    serviceRouteActive ? "" : linkTone
+                  className={`group flex items-center gap-1.5 ${navBase} ${
+                    active ? "" : linkTone
                   }`}
                 >
-                  {serviceRouteActive ? (
+                  {active ? (
                     <motion.span
                       layoutId="nav-active-pill"
                       className={activePill}
                       transition={pillTransition}
                     />
                   ) : null}
-                  <span
-                    className={`relative z-10 ${
-                      serviceRouteActive ? activeText : ""
-                    }`}
-                  >
+                  <span className={`relative z-10 ${active ? activeText : ""}`}>
                     {item.label}
                   </span>
                   <Icon
                     name="ChevronDown"
                     className={`relative z-10 h-3.5 w-3.5 transition-transform duration-300 ${
                       megaOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                  <span
+                    aria-hidden="true"
+                    className={`absolute bottom-1 left-4 right-4 h-px origin-left bg-current transition-transform duration-300 ${
+                      active ? "scale-x-100 opacity-70" : "scale-x-0 opacity-0 group-hover:scale-x-100 group-hover:opacity-40"
                     }`}
                   />
                 </button>
@@ -337,31 +373,31 @@ export default function Header() {
                 to={item.to}
                 end={item.to === "/"}
                 onClick={() => handleNavClick(item.to)}
-                className={({ isActive }) =>
-                  `${navBase} ${isActive ? "" : linkTone}`
-                }
+                className={() => `group ${navBase} ${active ? "" : linkTone}`}
               >
-                {({ isActive }) => (
+                {() => (
                   <>
-                    {isActive ? (
+                    {active ? (
                       <motion.span
                         layoutId="nav-active-pill"
                         className={activePill}
                         transition={pillTransition}
                       />
                     ) : null}
-                    <span
-                      className={`relative z-10 ${
-                        isActive ? activeText : ""
-                      }`}
-                    >
+                    <span className={`relative z-10 ${active ? activeText : ""}`}>
                       {item.label}
                     </span>
+                    <span
+                      aria-hidden="true"
+                      className={`absolute bottom-1 left-4 right-4 h-px origin-left bg-current transition-transform duration-300 ${
+                        active ? "scale-x-100 opacity-70" : "scale-x-0 opacity-0 group-hover:scale-x-100 group-hover:opacity-40"
+                      }`}
+                    />
                   </>
                 )}
               </NavLink>
-            )
-          )}
+            );
+          })}
         </nav>
 
         <div className="flex items-center gap-2 sm:gap-3">
@@ -522,10 +558,10 @@ export default function Header() {
                 {primaryNav.map((item, index) => (
                   <motion.div
                     key={item.label}
-                    initial={{ opacity: 0, y: 18 }}
+                    initial={reducedMotion ? false : { opacity: 0, y: 18 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{
-                      delay: 0.05 * index + 0.06,
+                      delay: reducedMotion ? 0 : 0.05 * index + 0.06,
                       duration: 0.38,
                       ease: [0.22, 1, 0.36, 1],
                     }}
@@ -550,9 +586,9 @@ export default function Header() {
                 {serviceMegaMenu.map((group, groupIndex) => (
                   <motion.div
                     key={group.id}
-                    initial={{ opacity: 0, y: 16 }}
+                    initial={reducedMotion ? false : { opacity: 0, y: 16 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.2 + groupIndex * 0.06, duration: 0.38 }}
+                    transition={{ delay: reducedMotion ? 0 : 0.2 + groupIndex * 0.06, duration: 0.38 }}
                   >
                     <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-cream/65">
                       {group.label}

@@ -73,6 +73,12 @@ export default function Layout() {
 
       <QuoteModalProvider>
         <div className="relative min-h-screen overflow-clip bg-cream">
+          <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
+            <div className="ambient-grid absolute inset-0 opacity-40" />
+            <div className="ambient-orb absolute -left-24 top-24 h-72 w-72 rounded-full bg-pink/10 blur-3xl" />
+            <div className="ambient-orb-delay absolute right-[-8rem] top-[35%] h-96 w-96 rounded-full bg-sunshine/20 blur-3xl" />
+            <div className="ambient-orb absolute bottom-[-10rem] left-[30%] h-[28rem] w-[28rem] rounded-full bg-lilac/40 blur-3xl" />
+          </div>
           {introDone ? (
             <>
               <a

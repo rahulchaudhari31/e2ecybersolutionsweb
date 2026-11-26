@@ -116,25 +116,35 @@ export default function HomeServices() {
                     overlayClassName="rounded-[1.75rem]"
                     color="rgba(255,255,255,0.22)"
                   >
-                    <Link
-                      to={service.path}
-                      className={`group relative flex h-full min-h-[290px] flex-col overflow-hidden rounded-[1.75rem] border border-cream/10 bg-cream p-6 text-ink transition-colors duration-500 ${tone.hover} sm:min-h-[320px] sm:p-7`}
-                    >
-                      <span
-                        className={`pointer-events-none absolute -right-14 -top-16 h-40 w-40 rounded-full blur-3xl ${tone.glow}`}
-                        aria-hidden="true"
-                      />
+                      <Link
+                        to={service.path}
+                        className={`group relative flex h-full min-h-[290px] flex-col overflow-hidden rounded-[1.75rem] border border-cream/10 bg-cream p-6 text-ink transition-all duration-500 hover:-translate-y-1 hover:shadow-lift ${tone.hover} sm:min-h-[320px] sm:p-7`}
+                        onMouseMove={(e) => {
+                          const r = e.currentTarget.getBoundingClientRect();
+                          e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
+                          e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+                        }}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                          style={{ background: "radial-gradient(220px circle at var(--mx,50%) var(--my,50%), rgba(204,0,102,0.12), transparent 70%)" }}
+                        />
+                        <span
+                          className={`pointer-events-none absolute -right-14 -top-16 h-40 w-40 rounded-full blur-3xl ${tone.glow}`}
+                          aria-hidden="true"
+                        />
 
                       <div className="relative flex items-start justify-between gap-4">
-                        <span
-                          className={`flex h-12 w-12 items-center justify-center rounded-2xl ${tone.icon} shadow-sm`}
-                        >
-                          <Icon
-                            name={service.icon}
-                            className="h-5 w-5"
-                            strokeWidth={1.7}
-                          />
-                        </span>
+                          <span
+                            className={`mt-5 flex h-12 w-12 items-center justify-center rounded-2xl border transition-all duration-500 group-hover:scale-110 group-hover:-rotate-6 ${tone.icon}`}
+                          >
+                            <Icon
+                              name={service.icon}
+                              className="h-5 w-5 transition-transform duration-500 group-hover:scale-110"
+                              strokeWidth={1.8}
+                            />
+                          </span>
                         <span className="font-display text-[11px] font-semibold tracking-[0.16em] text-ink/70">
                           {String(index + 1).padStart(2, "0")}
                         </span>

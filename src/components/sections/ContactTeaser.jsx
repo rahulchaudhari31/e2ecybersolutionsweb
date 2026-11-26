@@ -61,7 +61,7 @@ export default function ContactTeaser() {
             <Reveal delay={0.15} className="mt-7">
               <Link
                 to="/contact"
-                className="group inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3.5 text-[12px] font-semibold text-cream transition-colors duration-500 hover:bg-pink"
+                className="group inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3.5 text-[12px] font-semibold text-cream transition-all duration-500 hover:-translate-y-0.5 hover:bg-pink hover:shadow-pink"
               >
                 Start a conversation
                 <Icon

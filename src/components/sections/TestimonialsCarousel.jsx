@@ -1,6 +1,6 @@
-﻿import { useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { testimonials } from "../../data/home";
 import { Magnetic, Reveal } from "../animations";
 import Eyebrow from "../ui/Eyebrow";
@@ -9,6 +9,8 @@ import TornDivider from "../ui/TornDivider";
 
 export default function TestimonialsCarousel() {
   const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const reducedMotion = useReducedMotion();
   const current = testimonials[index];
 
   const go = (direction) => {
@@ -19,6 +21,14 @@ export default function TestimonialsCarousel() {
       return next;
     });
   };
+
+  useEffect(() => {
+    if (reducedMotion || paused) return undefined;
+    const timer = window.setInterval(() => {
+      setIndex((value) => (value + 1) % testimonials.length);
+    }, 5200);
+    return () => window.clearInterval(timer);
+  }, [paused, reducedMotion]);
 
   return (
     <section className="relative overflow-hidden bg-pink pb-20 pt-24 text-cream sm:pb-28 sm:pt-32">
@@ -45,7 +55,15 @@ export default function TestimonialsCarousel() {
               </h2>
             </Reveal>
 
-            <div className="relative mt-8 rounded-[1.75rem] border border-cream/20 bg-pink-dark/35 p-6 backdrop-blur-sm sm:p-8">
+            <div
+              className="relative mt-8 rounded-[1.75rem] border border-cream/20 bg-pink-dark/35 p-6 backdrop-blur-sm sm:p-8"
+              onMouseEnter={() => setPaused(true)}
+              onMouseLeave={() => setPaused(false)}
+              onFocusCapture={() => setPaused(true)}
+              onBlurCapture={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget)) setPaused(false);
+              }}
+            >
               <div className="flex items-start justify-between gap-4">
                 <Icon
                   name="Quote"

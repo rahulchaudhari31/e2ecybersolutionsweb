@@ -207,9 +207,15 @@ export default function PinnedProcess() {
               <div className="absolute bottom-3 left-[19px] top-3 w-px bg-cream/10">
                 <div
                   ref={progressRef}
-                  className="h-full w-full origin-top bg-pink"
+                  className="h-full w-full origin-top bg-pink shadow-[0_0_12px_rgba(204,0,102,0.7)]"
                   style={{ transform: "scaleY(0)" }}
                 />
+                <svg className="pointer-events-none absolute -left-[7px] top-0 h-full w-4 overflow-visible" aria-hidden="true">
+                  <circle cx="8" cy="0" r="3" fill="rgba(204,0,102,0.9)">
+                    <animate attributeName="cy" values="0;100%;0" dur="6s" repeatCount="indefinite" />
+                    <animate attributeName="opacity" values="0.2;0.9;0.2" dur="6s" repeatCount="indefinite" />
+                  </circle>
+                </svg>
               </div>
               <ol className="relative space-y-0">
                 {processSteps.map((step, index) => (

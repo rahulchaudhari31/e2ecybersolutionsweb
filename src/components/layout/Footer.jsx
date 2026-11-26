@@ -225,9 +225,9 @@ export default function Footer() {
                       target="_blank"
                       rel="noreferrer"
                       aria-label={social.label}
-                      className="flex h-9 w-9 items-center justify-center rounded-full border border-cream/15 text-cream/65 transition-colors hover:border-pink hover:bg-pink hover:text-cream"
+                      className="flex h-9 w-9 items-center justify-center rounded-full border border-cream/15 text-cream/65 transition-all duration-300 hover:-translate-y-0.5 hover:border-pink hover:bg-pink hover:text-cream hover:shadow-pink"
                     >
-                      <Icon name={social.icon} className="h-4 w-4" />
+                      <Icon name={social.icon} className="h-4 w-4 transition-transform duration-300" />
                     </a>
                   ))}
                 </div>
