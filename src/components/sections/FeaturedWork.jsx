@@ -102,7 +102,6 @@ export default function FeaturedWork() {
                 >
                   <Link
                     to={item.to}
-                    data-cursor="view"
                     className="group relative block overflow-hidden rounded-[1.6rem] border border-ink/10 bg-cream shadow-card"
                   >
                     <ParallaxImage

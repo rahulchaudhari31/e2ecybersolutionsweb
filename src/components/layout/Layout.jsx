@@ -3,7 +3,6 @@ import { useLocation } from "react-router-dom";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import useLenis from "../../hooks/useLenis";
 import ScrollProgress from "../animations/ScrollProgress";
-import Cursor from "../animations/Cursor";
 import PageTransition from "../animations/PageTransition";
 import BackToTop from "../ui/BackToTop";
 import FloatingContact from "../ui/FloatingContact";
@@ -89,7 +88,6 @@ export default function Layout() {
               </a>
 
               <ScrollProgress />
-              <Cursor />
               <div className="grain" aria-hidden="true" />
 
               <Header />
