@@ -1,4 +1,7 @@
 export { default as Reveal } from "./Reveal";
+export { default as GsapReveal } from "./GsapReveal";
+export { default as DrawLine } from "./DrawLine";
+export { default as RotatingPhrase } from "./RotatingPhrase";
 export { default as SplitText } from "./SplitText";
 export { default as Magnetic } from "./Magnetic";
 export { default as TiltCard } from "./TiltCard";

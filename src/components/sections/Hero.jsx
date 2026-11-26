@@ -1,23 +1,22 @@
-﻿import { useEffect, useRef, useState } from "react";
+﻿import { useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   useMotionValue,
   useSpring,
   useTransform,
 } from "framer-motion";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { gsap, useGSAP } from "../../lib/gsap";
+import ANIMATION from "../../config/animation";
 import { site } from "../../data/site";
 import { heroVideo } from "../../data/images";
 import Button from "../ui/Button";
 import Icon from "../ui/Icon";
 import Magnetic from "../animations/Magnetic";
-import CyberBackground from "../animations/CyberBackground";
+import RotatingPhrase from "../animations/RotatingPhrase";
+import HeroScene from "../three/HeroScene";
 import { useQuoteModal } from "../quote/QuoteModalProvider";
 import star from "../../assets/starburst.svg";
 import arrow from "../../assets/scribble-arrow.svg";
-
-gsap.registerPlugin(ScrollTrigger);
 
 const wordVariants = {
   hidden: { y: "112%", rotate: 2 },
@@ -238,7 +237,6 @@ export default function Hero() {
   const reducedMotion = useReducedMotion();
   const { openQuote } = useQuoteModal();
   const [videoOn, setVideoOn] = useState(false);
-  const [wordIndex, setWordIndex] = useState(0);
   const pointerX = useMotionValue(0);
   const pointerY = useMotionValue(0);
   const springX = useSpring(pointerX, { stiffness: 80, damping: 22, mass: 0.6 });
@@ -248,20 +246,12 @@ export default function Hero() {
   const glowX = useTransform(springX, [-0.5, 0.5], [24, -24]);
   const glowY = useTransform(springY, [-0.5, 0.5], [18, -18]);
 
-  useEffect(() => {
-    if (reducedMotion) return undefined;
-    const timer = window.setInterval(() => {
-      setWordIndex((i) => (i + 1) % rotatingWords.length);
-    }, 1800);
-    return () => window.clearInterval(timer);
-  }, [reducedMotion]);
+  useGSAP(
+    () => {
+      if (reducedMotion) return undefined;
 
-  useEffect(() => {
-    if (reducedMotion) return undefined;
-
-    const ctx = gsap.context(() => {
       gsap.to(".hero-parallax", {
-        yPercent: 9,
+        yPercent: ANIMATION.hero.parallaxY,
         ease: "none",
         scrollTrigger: {
           trigger: sectionRef.current,
@@ -271,7 +261,7 @@ export default function Hero() {
         },
       });
       gsap.to(".hero-glow", {
-        yPercent: -16,
+        yPercent: ANIMATION.hero.glowY,
         ease: "none",
         scrollTrigger: {
           trigger: sectionRef.current,
@@ -280,10 +270,11 @@ export default function Hero() {
           scrub: true,
         },
       });
-    }, sectionRef);
 
-    return () => ctx.revert();
-  }, [reducedMotion]);
+      return undefined;
+    },
+    { scope: sectionRef, dependencies: [reducedMotion] }
+  );
 
   const handlePointerMove = (event) => {
     if (reducedMotion) return;
@@ -331,7 +322,7 @@ export default function Hero() {
         ) : null}
       </AnimatePresence>
 
-      {!videoOn ? <CyberBackground className="opacity-70" density={38} /> : null}
+      <HeroScene active={!videoOn} className="opacity-80" />
       <div
         className={`pointer-events-none absolute inset-0 grid-lines opacity-45 mask-fade-b ${
           videoOn ? "hidden" : ""
@@ -460,18 +451,7 @@ export default function Hero() {
                 <Icon name="Fingerprint" className="h-4 w-4 animate-pulse" />
               </span>
               <span className="min-w-[8.5ch] text-pink">
-                <AnimatePresence mode="wait">
-                  <motion.span
-                    key={rotatingWords[wordIndex]}
-                    initial={reducedMotion ? false : { opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={reducedMotion ? undefined : { opacity: 0, y: -10 }}
-                    transition={{ duration: 0.28 }}
-                    className="inline-block"
-                  >
-                    {rotatingWords[wordIndex]}
-                  </motion.span>
-                </AnimatePresence>
+                <RotatingPhrase words={rotatingWords} />
               </span>
               <span className="h-px w-10 bg-current opacity-30" />
               <span>Cyber-ready digital delivery</span>

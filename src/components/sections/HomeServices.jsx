@@ -1,7 +1,13 @@
 import { Link } from "react-router-dom";
 import { homeServices } from "../../data/home";
 import { getService } from "../../data/services";
-import { Reveal, SpotlightCard, TiltCard } from "../animations";
+import {
+  DrawLine,
+  GsapReveal,
+  Reveal,
+  SpotlightCard,
+  TiltCard,
+} from "../animations";
 import Eyebrow from "../ui/Eyebrow";
 import Icon from "../ui/Icon";
 import TornDivider from "../ui/TornDivider";
@@ -66,26 +72,12 @@ export default function HomeServices() {
 
           <Reveal delay={0.1} className="hidden justify-end lg:flex">
             <div className="relative pb-7 pr-2">
-              <svg
+              <DrawLine
+                d="M8 72c35-44 71-58 111-44 20 7 33 18 45 32M151 48l14 14 17-10"
                 viewBox="0 0 220 92"
                 className="absolute -left-40 -top-2 w-48 text-sunshine"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M8 72c35-44 71-58 111-44 20 7 33 18 45 32"
-                  stroke="currentColor"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M151 48l14 14 17-10"
-                  stroke="currentColor"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
+                strokeWidth={2.4}
+              />
               <p className="rotate-[-4deg] font-hand text-3xl leading-none text-sunshine">
                 everything under
                 <br />
@@ -95,17 +87,15 @@ export default function HomeServices() {
           </Reveal>
         </div>
 
-        <div className="mt-12 grid gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
+        <GsapReveal
+          className="mt-12 grid gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3"
+          stagger={0.08}
+          y={26}
+        >
           {services.map(({ label, accent, service }, index) => {
             const tone = accentStyles[accent] || accentStyles.sunshine;
 
             return (
-              <Reveal
-                key={service.slug}
-                delay={Math.min(index * 0.04, 0.2)}
-                y={18}
-                className="h-full"
-              >
                 <TiltCard
                   className="h-full"
                   innerClassName="h-full"
@@ -181,10 +171,9 @@ export default function HomeServices() {
                     </Link>
                   </SpotlightCard>
                 </TiltCard>
-              </Reveal>
             );
           })}
-        </div>
+        </GsapReveal>
 
         <div className="mt-10 flex flex-wrap items-center justify-between gap-5 border-t border-cream/10 pt-7">
           <p className="max-w-lg text-[13px] leading-relaxed text-cream/55">

@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { gsap, useGSAP } from "../../lib/gsap";
+import ANIMATION from "../../config/animation";
 import { site } from "../../data/site";
 import {
   primaryNav,
@@ -81,6 +83,7 @@ export default function Header() {
   const { openQuote } = useQuoteModal();
   const reducedMotion = useReducedMotion();
   const headerRef = useRef(null);
+  const setHeaderYRef = useRef(null);
   const lastScroll = useRef(0);
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -88,6 +91,38 @@ export default function Header() {
   const [megaOpen, setMegaOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("");
+
+  useGSAP(
+    () => {
+      const header = headerRef.current;
+      if (!header) return undefined;
+
+      if (reducedMotion) {
+        gsap.set(header, { yPercent: 0 });
+        setHeaderYRef.current = null;
+        return undefined;
+      }
+
+      gsap.set(header, { yPercent: 0 });
+      setHeaderYRef.current = gsap.quickTo(header, "yPercent", {
+        duration: ANIMATION.header.hideDuration,
+        ease: ANIMATION.ease,
+      });
+
+      return undefined;
+    },
+    {
+      scope: headerRef,
+      dependencies: [reducedMotion],
+      revertOnUpdate: true,
+    }
+  );
+
+  useEffect(() => {
+    setHeaderYRef.current?.(
+      hidden && !megaOpen && !mobileOpen ? -125 : 0
+    );
+  }, [hidden, megaOpen, mobileOpen]);
 
   const scrollTop = () => {
     if (window.__lenis) {
@@ -293,10 +328,6 @@ export default function Header() {
     <motion.header
       ref={headerRef}
       initial={false}
-      animate={{
-        y: hidden && !megaOpen && !mobileOpen ? "-125%" : "0%",
-      }}
-      transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
       onFocusCapture={() => setHidden(false)}
       onMouseLeave={() => {
         if (megaOpen) setMegaOpen(false);

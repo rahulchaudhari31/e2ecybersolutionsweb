@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { processSteps, processIntro } from "../../data/process";
+import DrawLine from "../animations/DrawLine";
 import Reveal from "../animations/Reveal";
 import Eyebrow from "../ui/Eyebrow";
 import Button from "../ui/Button";
@@ -79,20 +80,12 @@ export default function ProcessSection() {
                 <span className="text-pink-mid">idea</span> to{" "}
                 <span className="relative inline-block">
                   impact.
-                  <svg
+                  <DrawLine
+                    d="M3 10c32-6 66-8 100-5 18 2 35 1 54-2"
                     viewBox="0 0 160 14"
                     className="absolute -bottom-1 left-0 h-3 w-full text-sunshine"
-                    preserveAspectRatio="none"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M3 10c32-6 66-8 100-5 18 2 35 1 54-2"
-                      stroke="currentColor"
-                      strokeWidth="5"
-                      fill="none"
-                      strokeLinecap="round"
-                    />
-                  </svg>
+                    strokeWidth={5}
+                  />
                 </span>
               </h2>
             </Reveal>

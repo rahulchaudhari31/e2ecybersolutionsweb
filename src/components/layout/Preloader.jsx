@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { useCallback, useRef } from "react";
+import { gsap, useGSAP } from "../../lib/gsap";
+import ANIMATION from "../../config/animation";
 import { site } from "../../data/site";
 
 export const PRELOADER_KEY = "e2e:intro-played";
@@ -12,54 +13,119 @@ function markPlayed() {
   }
 }
 
+/**
+ * Preloader - one short GSAP branded timeline, then a quick reveal wipe.
+ */
 export default function Preloader({ onReveal, onDone }) {
-  const reducedMotion = useReducedMotion();
-  const [leaving, setLeaving] = useState(false);
+  const rootRef = useRef(null);
+  const logoRef = useRef(null);
+  const ringRef = useRef(null);
+  const brandRef = useRef(null);
+  const barRef = useRef(null);
+  const captionRef = useRef(null);
   const finished = useRef(false);
 
-  useEffect(() => {
-    if (reducedMotion) {
-      markPlayed();
-      onReveal();
-      onDone();
-      return undefined;
-    }
-
-    const html = document.documentElement;
-    const body = document.body;
-    const previousHtmlOverflow = html.style.overflow;
-    const previousBodyOverflow = body.style.overflow;
-
-    html.style.overflow = "hidden";
-    body.style.overflow = "hidden";
-
-    const timer = window.setTimeout(() => {
-      onReveal();
-      setLeaving(true);
-    }, 1050);
-
-    return () => {
-      window.clearTimeout(timer);
-      html.style.overflow = previousHtmlOverflow;
-      body.style.overflow = previousBodyOverflow;
-    };
-  }, [onDone, onReveal, reducedMotion]);
-
-  const finish = () => {
+  const finish = useCallback(() => {
     if (finished.current) return;
     finished.current = true;
     markPlayed();
     onDone();
-  };
+  }, [onDone]);
+
+  useGSAP(
+    () => {
+      const root = rootRef.current;
+      const ring = ringRef.current;
+      if (!root || !ring) return undefined;
+
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        markPlayed();
+        onReveal();
+        finish();
+        return undefined;
+      }
+
+      const html = document.documentElement;
+      const body = document.body;
+      const previousHtmlOverflow = html.style.overflow;
+      const previousBodyOverflow = body.style.overflow;
+      html.style.overflow = "hidden";
+      body.style.overflow = "hidden";
+
+      const length = ring.getTotalLength();
+      gsap.set(ring, {
+        strokeDasharray: length,
+        strokeDashoffset: length,
+      });
+
+      const timeline = gsap.timeline({ onComplete: finish });
+
+      timeline
+        .fromTo(
+          logoRef.current,
+          { autoAlpha: 0, scale: 0.55, rotate: -10 },
+          {
+            autoAlpha: 1,
+            scale: 1,
+            rotate: 0,
+            duration: 0.48,
+            ease: ANIMATION.ease,
+          },
+          0
+        )
+        .to(
+          ring,
+          {
+            strokeDashoffset: 0,
+            duration: 0.78,
+            ease: "power2.inOut",
+          },
+          0.04
+        )
+        .fromTo(
+          brandRef.current,
+          { autoAlpha: 0, y: 18 },
+          { autoAlpha: 1, y: 0, duration: 0.5, ease: ANIMATION.ease },
+          0.26
+        )
+        .fromTo(
+          barRef.current,
+          { scaleX: 0 },
+          {
+            scaleX: 1,
+            duration: 0.82,
+            ease: ANIMATION.ease,
+          },
+          0.08
+        )
+        .fromTo(
+          captionRef.current,
+          { autoAlpha: 0 },
+          { autoAlpha: 0.7, duration: 0.34 },
+          0.5
+        )
+        .call(onReveal)
+        .to(root, {
+          yPercent: -100,
+          duration: ANIMATION.intro.exit,
+          ease: ANIMATION.easeSmooth,
+        });
+
+      return () => {
+        timeline.kill();
+        html.style.overflow = previousHtmlOverflow;
+        body.style.overflow = previousBodyOverflow;
+      };
+    },
+    {
+      scope: rootRef,
+      dependencies: [finish, onReveal],
+    }
+  );
 
   return (
-    <motion.div
-      initial={{ y: 0 }}
-      animate={{ y: leaving ? "-100%" : 0 }}
-      transition={{ duration: 0.72, ease: [0.76, 0, 0.24, 1] }}
-      onAnimationComplete={() => {
-        if (leaving) finish();
-      }}
+    <div
+      ref={rootRef}
       className="fixed inset-0 z-[200] flex items-center justify-center overflow-hidden bg-ink text-cream"
     >
       <div
@@ -76,10 +142,8 @@ export default function Preloader({ onReveal, onDone }) {
       </p>
 
       <div className="relative flex flex-col items-center px-6 text-center">
-        <motion.div
-          initial={{ scale: 0.55, opacity: 0, rotate: -10 }}
-          animate={{ scale: 1, opacity: 1, rotate: 0 }}
-          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+        <div
+          ref={logoRef}
           className="relative flex h-24 w-24 items-center justify-center rounded-[1.9rem] bg-pink shadow-pink sm:h-28 sm:w-28"
           aria-hidden="true"
         >
@@ -88,7 +152,8 @@ export default function Preloader({ onReveal, onDone }) {
             className="absolute inset-0 h-full w-full"
             fill="none"
           >
-            <motion.rect
+            <rect
+              ref={ringRef}
               x="2"
               y="2"
               width="108"
@@ -96,62 +161,40 @@ export default function Preloader({ onReveal, onDone }) {
               rx="30"
               stroke="rgba(250,245,236,0.42)"
               strokeWidth="1"
-              initial={{ pathLength: 0, opacity: 0 }}
-              animate={{ pathLength: 1, opacity: 1 }}
-              transition={{ duration: 1.1, delay: 0.15, ease: "easeInOut" }}
             />
           </svg>
-          <motion.span
-            initial={{ scale: 0.7, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ duration: 0.55, delay: 0.3 }}
-            className="font-display text-2xl font-extrabold tracking-tighter sm:text-3xl"
-          >
+          <span className="font-display text-2xl font-extrabold tracking-tighter sm:text-3xl">
             e2e
-          </motion.span>
-          <motion.span
-            initial={{ scale: 0, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ duration: 0.4, delay: 0.62 }}
-            className="absolute -right-1.5 -top-1.5 h-3 w-3 rounded-full bg-sunshine ring-2 ring-ink"
-          />
-        </motion.div>
+          </span>
+          <span className="absolute -right-1.5 -top-1.5 h-3 w-3 rounded-full bg-sunshine ring-2 ring-ink" />
+        </div>
 
-        <motion.div
-          initial={{ y: 18, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.6, delay: 0.4 }}
-          className="mt-7"
-        >
+        <div ref={brandRef} className="mt-7">
           <p className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
             {site.name}
           </p>
           <p className="mt-2 font-hand text-2xl text-sunshine">
             {site.tagline}
           </p>
-        </motion.div>
+        </div>
 
         <div
           className="mt-9 h-px w-40 overflow-hidden bg-cream/15 sm:w-52"
           aria-hidden="true"
         >
-          <motion.span
-            initial={{ scaleX: 0 }}
-            animate={{ scaleX: 1 }}
-            transition={{ duration: 1.05, ease: [0.22, 1, 0.36, 1] }}
+          <span
+            ref={barRef}
             className="block h-full w-full origin-left bg-pink"
           />
         </div>
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 0.7 }}
-          transition={{ duration: 0.4, delay: 0.55 }}
+        <p
+          ref={captionRef}
           className="mt-3 text-[9px] font-semibold uppercase tracking-[0.26em] text-cream/65"
           aria-hidden="true"
         >
           Warming up the chaos
-        </motion.p>
+        </p>
       </div>
-    </motion.div>
+    </div>
   );
 }

@@ -1,48 +1,77 @@
-import { useEffect, useRef, useState } from "react";
-import { animate, useInView, useReducedMotion } from "framer-motion";
+import { useRef } from "react";
+import { gsap, useGSAP } from "../../lib/gsap";
+import ANIMATION from "../../config/animation";
+import useAnimationEnvironment from "../../hooks/useAnimationEnvironment";
 
+/**
+ * CountUp - GSAP/ScrollTrigger number counter, static for reduced motion.
+ */
 export default function CountUp({
   value,
   prefix = "",
   suffix = "",
-  duration = 1.7,
+  duration = ANIMATION.counter.duration,
   decimals = 0,
   locale = "en-GB",
   startOnView = true,
   className = "",
 }) {
   const ref = useRef(null);
-  const inView = useInView(ref, { once: true, amount: 0.6 });
-  const reducedMotion = useReducedMotion();
-  const [display, setDisplay] = useState(0);
+  const { reducedMotion } = useAnimationEnvironment();
 
-  useEffect(() => {
-    if (reducedMotion) {
-      setDisplay(value);
+  const format = (amount) =>
+    `${prefix}${new Intl.NumberFormat(locale, {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    }).format(amount)}${suffix}`;
+
+  useGSAP(
+    () => {
+      const node = ref.current;
+      if (!node) return undefined;
+
+      if (reducedMotion || !startOnView) {
+        node.textContent = format(value);
+        return undefined;
+      }
+
+      const counter = { value: 0 };
+      node.textContent = format(0);
+
+      gsap.to(counter, {
+        value,
+        duration,
+        ease: ANIMATION.ease,
+        onUpdate: () => {
+          node.textContent = format(counter.value);
+        },
+        scrollTrigger: {
+          trigger: node,
+          start: ANIMATION.counter.start,
+          once: true,
+        },
+      });
+
       return undefined;
+    },
+    {
+      scope: ref,
+      dependencies: [
+        value,
+        prefix,
+        suffix,
+        duration,
+        decimals,
+        locale,
+        startOnView,
+        reducedMotion,
+      ],
     }
-
-    if (startOnView && !inView) return undefined;
-
-    const controls = animate(0, value, {
-      duration,
-      ease: [0.22, 1, 0.36, 1],
-      onUpdate: (latest) => setDisplay(latest),
-    });
-
-    return () => controls.stop();
-  }, [duration, inView, reducedMotion, startOnView, value]);
-
-  const formatted = new Intl.NumberFormat(locale, {
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
-  }).format(display);
+  );
 
   return (
     <span ref={ref} className={className}>
-      {prefix}
-      {formatted}
-      {suffix}
+      {format(0)}
     </span>
   );
 }
